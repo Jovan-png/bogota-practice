@@ -1,0 +1,111 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=referrer content=no-referrer>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; media-src data:; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Bogotá · Spanish practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#143834;font:16px/1.5 system-ui}main{max-width:495px;margin:8vh auto;padding:24px}small{font-weight:bold;letter-spacing:.14em;color:#18695b}h1{font: bold 42px/1.08 Georgia;margin:16px 0}form{background:white;padding:22px;border-radius:18px;border:1px solid #dde4db}input,button{font:inherit;accent-color:#18695b}input[type=password],form button{display:block;width:100%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #87aaa1}button{background:#10453e;color:white;cursor:pointer;border:none;border-radius:8px;padding:6px 10px}button:disabled{opacity:.6}summary{cursor:pointer;font-weight:600}a{color:#146355}details{margin-top:20px}li{margin:10px 0}#error{color:#9a3122}nav{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#e1ece6;font-size:14px}span{flex:1}#home{height:100dvh;grid-template-rows:auto 1fr}iframe{width:100%;height:100%;border:0}#home:not([hidden]){display:grid}p{margin:12px 0}
+</style>
+<main id=login><small>BOGOTÁ / ESPAÑOL HABLADO</small><h1>Ready to practice?</h1><p>Open your lessons and pick up where you left off.</p>
+<form id=form><label for=key><b>Private GitHub key</b></label><input id=key type=password autocomplete=off required placeholder="github_pat_…" spellcheck=false>
+<label><input id=remember type=checkbox> Remember on this trusted device</label>
+<button id=go>Open practice →</button><div role=status id=error></div></form>
+<details id=help><summary>First time? Set up this device</summary><ol>
+<li><a target=_blank rel=noopener href="https://github.com/settings/personal-access-tokens/new?name=Bogota%20practice&contents=write&expires_in=90">Create a fine-grained GitHub key ↗</a> while signed in as Jovan-png. Give it a unique device name.</li>
+<li>Choose <b>Only select repositories</b> and select only <b>bogota-speaking-bootcamp</b>.</li>
+<li>Under Repository permissions, set <b>Contents → Read and write</b>. Keep the automatic Metadata read permission. Leave everything else off.</li>
+<li>Generate the key and paste it above. Never share it. Renew when it expires.</li></ol>
+<p>Remembering a key stores it in this browser. Only use this on a personal device if you trust all sites under jovan-png.github.io. Sign out to forget it. <a target=_blank rel=noopener href="https://github.com/settings/personal-access-tokens">Revoke keys on GitHub</a>.</p></details>
+<p>Progress and notes are saved in private Git history. Voice recordings stay on your device.</p></main>
+<div id=home hidden><nav><span id=state role=status></span><button id=sync>Sync</button><button id=out>Sign out</button></nav><iframe title="Spanish practice" id=player sandbox="allow-scripts"></iframe></div>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), repo='https://api.github.com/repos/Jovan-png/bogota-speaking-bootcamp', frame=el('player'), msg=t=>el('state').textContent=t
+let token='',db,progress={},pending={},busy=false,timer
+async function vault(value){
+ if(!db)db=await new Promise((ok,no)=>{let r=indexedDB.open('bogota-device-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('device');r.onsuccess=()=>ok(r.result);r.onerror=no})
+ let obj
+ if(value){let key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12));obj={iv,key,cipher:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(value))}}
+ let row=await new Promise((ok,no)=>{let tx=db.transaction('device','readwrite'),s=tx.objectStore('device'),r=value===undefined?s.get('entry'):value?s.put(obj,'entry'):s.clear();tx.oncomplete=()=>ok(r.result);tx.onabort=no})
+ if(row?.cipher)return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:row.iv},row.key,row.cipher))
+}
+async function api(path,body,raw=false){
+ let r=await fetch(repo+path,{cache:'no-store',credentials:'omit',method:body?'PUT':'GET',headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'},body:body&&JSON.stringify(body)})
+ if(!r.ok)throw Object.assign(new Error([401,403,404].includes(r.status)?'Check your key, repository selection and Contents access.':'GitHub error '+r.status),{status:r.status})
+ return raw?r.arrayBuffer():r.json()
+}
+function apply(d,patch){for(let [k,v] of Object.entries(patch)){if(k==='last')d.last=v;else{let [n,f]=k.split('.');(d[n]??={})[f]=v}}return d}
+async function read(){
+ let f=await api('/contents/progress.json')
+ return {sha:f.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content),c=>c.charCodeAt(0))))}
+}
+function enc(d){return btoa(Array.from(new TextEncoder().encode(JSON.stringify(d)),c=>String.fromCharCode(c)).join(''))}
+function dirty(){return Object.keys(pending).length>0}
+async function sync(){
+ if(busy||!token||el('home').hidden)return
+ busy=true;msg('Syncing…')
+ try{
+ for(let n=0;n<3;n++){
+ let remote=await read(),patch={...pending},merged=apply(remote.data,patch)
+ if(dirty()){
+ try{await api('/contents/progress.json',{sha:remote.sha,content:enc(merged),message:'Save speaking practice'})}
+ catch(e){if(e.status===409&&n<2)continue;throw e}
+ for(let k in patch)if(pending[k]===patch[k])delete pending[k]
+ }
+ progress=apply(merged,pending)
+ frame.contentWindow.postMessage({update:progress},'*')
+ msg(dirty()?'Saving…':'Synced ✓');break
+ }
+ }catch(e){msg((dirty()?'Unsaved · ':'Offline · ')+e.message+' Retry Sync.')}
+ finally{busy=false;if(dirty()&&el('state').textContent==='Saving…')schedule()}
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(sync,1800)}
+window.addEventListener('message',e=>{
+ if(e.source!==frame.contentWindow||!e.data?.patch)return
+ for(let [k,v] of Object.entries(e.data.patch)){
+ if(k==='last'&&Number.isInteger(v)&&v>=0&&v<=20||/^(?:[0-9]|1[0-9]|20)\.(?:b[1-5]|g[0-7])$/.test(k)&&typeof v==='boolean'||/^(?:[0-9]|1[0-9]|20)\.note$/.test(k)&&typeof v==='string'&&v.length<=5000)pending[k]=v
+ }
+ if(dirty()){msg('Saving…');schedule()}
+})
+async function openApp(key,remember){
+ el('go').disabled=true;el('error').textContent='Opening private practice…';token=key
+ try{
+ if(!key.startsWith('github_pat_'))throw Error('Use a fine-grained GitHub key.')
+ const info=await api('')
+ if(!info.private||!info.permissions?.push)throw Error('A private repository with write access is required.')
+ let [buf,remote]=await Promise.all([api('/contents/index.html',null,true),read()])
+ let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),b=>b.toString(16).padStart(2,'0')).join('')
+ if(hash!=='f846b887a5dced694eaab3cd61e3c3e16d472000785984c7a71fde73ccad59e3')throw Error('Player version changed. Verify before opening.')
+ progress=remote.data
+ let source=new TextDecoder().decode(buf).replace(/^try\{data=JSON.parse\(localStorage.*$/m,()=> 'data='+JSON.stringify(progress).replaceAll('<','\\u003c')+';i=data.last||0;let old=structuredClone(data);')
+ .replace(/^function save\(\).*$/m,`function save(){
+ let patch={}
+ if(old.last!==i)patch.last=i
+ for(let [k,v] of Object.entries(data[i]))if(old[i]?.[k]!==v)patch[i+'.'+k]=v
+ old=structuredClone(data)
+ if(Object.keys(patch).length)parent.postMessage({patch},'*')
+ }
+ window.addEventListener('message',e=>{
+ if(e.source!==parent||!e.data?.update)return
+ let d=e.data.update
+ if(JSON.stringify(data)===JSON.stringify(d))return
+ if(end||document.activeElement===$('note')||!$('au').paused)return
+ data=d;i=data.last||0;old=structuredClone(d);render()
+ })`)
+ .replace('Saved in this browser','Private GitHub sync').replace('id=note rows','id=note maxlength=5000 rows')
+ if(source.includes('localStorage.bogota20v1'))throw Error('Sync setup failed.')
+ let remembered=true
+ try{await vault(remember?key:null)}catch{remembered=false}
+ el('key').value='';el('login').hidden=true;el('home').hidden=false;frame.srcdoc=source
+ msg(remembered?'Synced ✓':'Synced · session only')
+ }catch(e){token='';el('error').textContent=e.message;el('help').open=true}
+ finally{el('go').disabled=false}
+}
+el('form').onsubmit=e=>{e.preventDefault();openApp(el('key').value.trim(),el('remember').checked)}
+el('sync').onclick=sync
+el('out').onclick=async()=>{if(dirty()&&!confirm('Unsaved changes will be lost. Sign out anyway?'))return;try{await vault(null)}catch{alert('Clear site data to remove stored keys.')}pending={};location.reload()}
+window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue=true}}
+document.onvisibilitychange=()=>{if(!document.hidden||dirty())sync()}
+window.ononline=sync
+el('go').disabled=true
+vault().then(v=>{if(v){el('remember').checked=true;return openApp(v,true)}}).catch(()=>{}).finally(()=>el('go').disabled=false)
+</script></html>
