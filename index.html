@@ -62,7 +62,7 @@ function schedule(){clearTimeout(timer);timer=setTimeout(sync,1800)}
 window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||!e.data?.patch)return
  for(let [k,v] of Object.entries(e.data.patch)){
- if(k==='last'&&Number.isInteger(v)&&v>=0&&v<=20||/^(?:[0-9]|1[0-9]|20)\.(?:b[1-5]|g[0-7])$/.test(k)&&typeof v==='boolean'||/^(?:[0-9]|1[0-9]|20)\.note$/.test(k)&&typeof v==='string'&&v.length<=5000)pending[k]=v
+ if(/^(?:[0-9]|1[0-9])\.drill$/.test(k)&&typeof v==='string'&&v.length<4096||k==='last'&&Number.isInteger(v)&&v>=0&&v<=20||/^(?:[0-9]|1[0-9]|20)\.(?:b[1-7]|g[0-7])$/.test(k)&&typeof v==='boolean'||/^(?:[0-9]|1[0-9]|20)\.note$/.test(k)&&typeof v==='string'&&v.length<=5000)pending[k]=v
  }
  if(dirty()){msg('Saving…');schedule()}
 })
@@ -72,9 +72,9 @@ async function openApp(key,remember){
  if(!key.startsWith('github_pat_'))throw Error('Use a fine-grained GitHub key.')
  const info=await api('')
  if(!info.private||!info.permissions?.push)throw Error('A private repository with write access is required.')
- let [buf,remote]=await Promise.all([api('/contents/index.html',null,true),read()])
+ let [buf,remote]=await Promise.all([api('/contents/practice-v2.html',null,true),read()])
  let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),b=>b.toString(16).padStart(2,'0')).join('')
- if(hash!=='f846b887a5dced694eaab3cd61e3c3e16d472000785984c7a71fde73ccad59e3')throw Error('Player version changed. Verify before opening.')
+ if(hash!=='be8dcfb71b901eca317e7605f8e4bb35328f73d8f5c71236900b786491fdf2e4')throw Error('Player version changed. Verify before opening.')
  progress=remote.data
  let source=new TextDecoder().decode(buf).replace(/^try\{data=JSON.parse\(localStorage.*$/m,()=> 'data='+JSON.stringify(progress).replaceAll('<','\\u003c')+';i=data.last||0;let old=structuredClone(data);')
  .replace(/^function save\(\).*$/m,`function save(){
