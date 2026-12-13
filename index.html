@@ -74,7 +74,7 @@ async function openApp(key,remember){
  if(!info.private||!info.permissions?.push)throw Error('A private repository with write access is required.')
  let [buf,remote]=await Promise.all([api('/contents/practice-v2.html',null,true),read()])
  let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),b=>b.toString(16).padStart(2,'0')).join('')
- if(hash!=='be8dcfb71b901eca317e7605f8e4bb35328f73d8f5c71236900b786491fdf2e4')throw Error('Player version changed. Verify before opening.')
+ if(hash!=='eaf8bf9844028fdf0726074dc06b06728104c2af0fe9987819b45de7b5a069e0')throw Error('Player version changed. Verify before opening.')
  progress=remote.data
  let source=new TextDecoder().decode(buf).replace(/^try\{data=JSON.parse\(localStorage.*$/m,()=> 'data='+JSON.stringify(progress).replaceAll('<','\\u003c')+';i=data.last||0;let old=structuredClone(data);')
  .replace(/^function save\(\).*$/m,`function save(){
@@ -92,7 +92,7 @@ async function openApp(key,remember){
  data=d;i=data.last||0;old=structuredClone(d);render()
  })`)
  .replace('Saved in this browser','Private GitHub sync').replace('id=note rows','id=note maxlength=5000 rows')
- if(source.includes('localStorage.bogota20v1'))throw Error('Sync setup failed.')
+ if(source.includes('localStorage.bogota20v2'))throw Error('Sync setup failed.')
  let remembered=true
  try{await vault(remember?key:null)}catch{remembered=false}
  el('key').value='';el('login').hidden=true;el('home').hidden=false;frame.srcdoc=source
