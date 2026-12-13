@@ -1,11 +1,12 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <meta name=referrer content=no-referrer>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; media-src data:; frame-src 'self'; form-action 'none'; base-uri 'none'">
-<title>Bogotá · Spanish practice</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; media-src data:; img-src https://i.ytimg.com; frame-src 'self' https://www.youtube-nocookie.com; form-action 'none'; base-uri 'none'">
+<title>Practice · Español & Game dev</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#143834;font:16px/1.5 system-ui}main{max-width:495px;margin:8vh auto;padding:24px}small{font-weight:bold;letter-spacing:.14em;color:#18695b}h1{font: bold 42px/1.08 Georgia;margin:16px 0}form{background:white;padding:22px;border-radius:18px;border:1px solid #dde4db}input,button{font:inherit;accent-color:#18695b}input[type=password],form button{display:block;width:100%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #87aaa1}button{background:#10453e;color:white;cursor:pointer;border:none;border-radius:8px;padding:6px 10px}button:disabled{opacity:.6}summary{cursor:pointer;font-weight:600}a{color:#146355}details{margin-top:20px}li{margin:10px 0}#error{color:#9a3122}nav{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#e1ece6;font-size:14px}span{flex:1}#home{height:100dvh;grid-template-rows:auto 1fr}iframe{width:100%;height:100%;border:0}#home:not([hidden]){display:grid}p{margin:12px 0}
+.tabs{display:flex;gap:6px}.tabs button{background:transparent;color:#143834;border:1px solid #87aaa1}.tabs button.on{background:#10453e;color:white}#games{overflow:auto}#games:not([hidden]){display:block}#games span{flex:none}.wrap{max-width:860px;margin:auto;padding:20px 16px 80px}.stage{background:white;border:1px solid #dde4db;border-radius:18px;padding:18px;margin:16px 0}.stage h2{margin:0 0 6px;font:bold 24px Georgia}.lesson{border-top:1px solid #e6ece4;padding:14px 0}.done{display:block;font-size:17px}.done input{width:20px;height:20px;vertical-align:middle}.vid{position:relative;aspect-ratio:16/9;background:#10453e;border-radius:12px;overflow:hidden;margin:10px 0;max-width:640px}.vid img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}.vid button{position:absolute;inset:0;margin:auto;width:84px;height:56px;font-size:22px;border-radius:14px}.vid iframe{width:100%;height:100%}.src{font-size:14px;color:#4d6863;margin:4px 0}.yourturn{background:#fff7de;border-radius:12px;padding:10px 14px}.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}.styles button{background:white;color:#143834;border:1px solid #87aaa1;text-align:left;padding:12px;border-radius:12px;font-size:14px}.styles button.on{background:#10453e;color:white}#games textarea{width:100%;font:inherit;border:1px solid #b6cac4;border-radius:10px;padding:8px}.meter{height:10px;background:#dde4db;border-radius:9px;overflow:hidden}#gbar{height:100%;width:0;background:#18695b}
 </style>
-<main id=login><small>BOGOTÁ / ESPAÑOL HABLADO</small><h1>Ready to practice?</h1><p>Open your lessons and pick up where you left off.</p>
+<main id=login><small>BOGOTÁ / ESPAÑOL HABLADO</small><h1>Ready to practice?</h1><p>Open your Spanish lessons and your game dev path, and pick up where you left off.</p>
 <form id=form><label for=key><b>Private GitHub key</b></label><input id=key type=password autocomplete=off required placeholder="github_pat_…" spellcheck=false>
 <label><input id=remember type=checkbox> Remember on this trusted device</label>
 <button id=go>Open practice →</button><div role=status id=error></div></form>
@@ -16,7 +17,7 @@
 <li>Generate the key and paste it above. Never share it. Renew when it expires.</li></ol>
 <p>Remembering a key stores it in this browser. Only use this on a personal device if you trust all sites under jovan-png.github.io. Sign out to forget it. <a target=_blank rel=noopener href="https://github.com/settings/personal-access-tokens">Revoke keys on GitHub</a>.</p></details>
 <p>Progress and notes are saved in private Git history. Voice recordings stay on your device.</p></main>
-<div id=home hidden><nav><span id=state role=status></span><button id=sync>Sync</button><button id=out>Sign out</button></nav><iframe title="Spanish practice" id=player sandbox="allow-scripts"></iframe></div>
+<div id=home hidden><nav><div class=tabs role=tablist><button id=tabEs class=on>Español</button><button id=tabGd>Game dev</button></div><span id=state role=status></span><button id=sync>Sync</button><button id=out>Sign out</button></nav><iframe title="Spanish practice" id=player sandbox="allow-scripts"></iframe><div id=games hidden></div></div>
 <script>
 'use strict';
 const el=id=>document.getElementById(id), repo='https://api.github.com/repos/Jovan-png/bogota-speaking-bootcamp', frame=el('player'), msg=t=>el('state').textContent=t
@@ -59,6 +60,101 @@ async function sync(){
  finally{busy=false;if(dirty()&&el('state').textContent==='Saving…')schedule()}
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(sync,1800)}
+// ---- Game dev tab: path, rendering and private sync (gamedev.json in the same repo) ----
+const styles=[['lowpoly','Low poly, flat colour','Clean shapes and a small colour palette. Fast to make, reads well in games.'],['ps1','PS1 retro','Chunky low-res models and pixelated textures, like late-90s consoles.'],['toon','Toon / anime','Cel-shaded light and dark bands with outlines.'],['painted','Hand-painted','Light, shadow and detail painted straight into the texture.']]
+const gpath=[
+{t:'1 · Blender foundations',why:'Learn the tools well enough that they stop getting in the way.',l:[
+{id:'1a',t:'Beginner Blender Tutorial (2026)',by:'Blender Guru',yt:'z-Xl9tGqH14',do:'Follow the whole course once. Then, without the video, make a different snack of your own (an arepa, an empanada, a taco…) using the same steps: model, add detail, a material, lighting and one finished render.'},
+{id:'1b',t:'Beginner Exercises, Part 2',by:'Grant Abbitt',yt:'51SdWI-yof4',v:'Made in Blender 2.8. Most tools and shortcuts are the same; a few menus have moved.',do:'Do every exercise. Afterwards, redo any you had to pause the video for, from memory.'}]},
+{t:'2 · Objects and props',why:'Props teach clean modeling, and they are what fills your game world.',l:[
+{id:'2a',t:'Step by Step Low Poly Modeling in Blender 4.4',by:'Imphenzia',yt:'0GPJCdYCLnA',do:'Pick one real object near you. Photograph it from the front, side and top, then model it low poly from your own photos.'},
+{id:'2b',t:'Crash Course: Low Poly Fantasy Props in Blender 5',by:'Imphenzia',yt:'M_cGaqzAIAc',do:'Invent a tiny world in one sentence: who lives there and what it feels like. Sketch 5 props that belong to it on one page, then model them so they share proportions and colours.'}]},
+{t:'3 · Character design on paper',why:'A strong design starts as a silhouette, not a 3D model.',l:[
+{id:'3a',t:'Shape Language in Character Design',by:'Winged Canvas',yt:'v6n9OYtaWZs',do:'Fill a page with 20 small, solid black silhouettes for one character idea, built from circles, squares and triangles. No details yet.'},
+{id:'3b',t:'Shape Language and Silhouette for Character Design',by:'Sam Peterson · Adobe Live',yt:'_rEGy5xqQAA',do:'Pick your 3 strongest silhouettes. Draw your favourite as a front view and a side view at the same height. That page is your modeling blueprint.'}]},
+{t:'4 · Character modeling',why:'Turn your own drawing into a game-ready 3D character.',l:[
+{id:'4a',t:'Learn Low Poly Character Modeling (full course)',by:'Imphenzia',yt:'PTWV67qUX2k',v:'Made in Blender 3.5. It covers modeling, rigging, animating and exporting.',do:'Follow along with his character first. Then load your front and side drawings as reference images and model your own character.'}]},
+{t:'5 · Your art style',why:'Pick one style now and finish everything in it. Try the others on your next project.',pick:1,l:[
+{id:'5lp',st:'lowpoly',t:'Low Poly Techniques in Blender 3.x',by:'Imphenzia',yt:'gJ-XW5xLNsw',do:'Make one small colour-palette texture and recolour your character and 2 props with it so they look like one game.'},
+{id:'5ps1a',st:'ps1',t:'Low Poly Character: PS1 Style Modeling for Beginners',by:'Grant Abbitt',yt:'uIHuqFLa_X0',do:'Rebuild your character in this style: fewer polygons, bold proportions.'},
+{id:'5ps1b',st:'ps1',t:'Texture Painting for PS1 Characters',by:'Grant Abbitt',yt:'R76e7CQ3D7s',do:'Paint a small, low-resolution texture for your character and 2 props.'},
+{id:'5toon',st:'toon',t:'The Only Blender Toon Shader Tutorial You’ll Ever Need',by:'Comfee Mug',yt:'61WJqVgVXlo',do:'Build the shader yourself, then apply it to your character and 2 props. Pick your light and shadow colours on purpose.'},
+{id:'5pt',st:'painted',t:'Blender 5.1 Texture Painting: A Detailed Guide for Beginners',by:'Grant Abbitt',yt:'7kSRXnAi7uA',do:'Hand-paint your character and 2 props. Paint light from above and darker colours underneath.'}]},
+{t:'6 · Rigging and animation',why:'A skeleton and a few good animations make a character feel alive.',l:[
+{id:'6a',t:'Character Rigging for Beginners',by:'Ryan King Art',yt:'mYgznqvbisM',do:'Rig your character. Make 3 animations: an idle, a walk cycle and one action that shows personality (a wave, a jump, an attack…).'},
+{id:'6b',st:'ps1',t:'3 Steps to Rig Your PS1 Style Game Character',by:'Stark Crafts',yt:'okG86ApjFjg',do:'Use this if your PS1 character deforms badly with the general rigging method.'}]},
+{t:'7 · Unity foundations',why:'Learn how a game engine thinks: scenes, objects, components and scripts.',l:[
+{id:'7a',t:'The Unity Tutorial for Complete Beginners',by:'Game Maker’s Toolkit',yt:'XtQMytORBmM',v:'Unity’s menus have changed a little since this was made; the ideas are the same.',do:'Finish the tutorial, then change the game’s main rule (gravity flips, obstacles move…) and add one thing on your own, without the video.'},
+{id:'7b',t:'Learn Unity: The Most Basic Tutorial',by:'Imphenzia',yt:'pwZpJzpE2lQ',do:'Build a tiny 3D scene from basic shapes: a floor, a ramp and a ball that rolls down it.'},
+{id:'7c',t:'Learn C# in Unity: Complete Course for Beginners',by:'Game Dev Beginner',yt:'Zrt0iEBBkRM',do:'Write one script from scratch: something rotates, changes colour when you press a key, and counts points. Type every line yourself, no copy-paste.'}]},
+{t:'8 · Blender to Unity',why:'Get your own models and animations into the engine.',l:[
+{id:'8a',t:'FBX Export From Blender to Unity (in 60 seconds)',by:'Royal Skies',yt:'D-HDrhHgATo',do:'Export one prop and drop it into Unity. Check it faces the right way and is the right size.'},
+{id:'8b',t:'Export Character and Animations from Blender to Unity',by:'CG FORCE',yt:'UQGMsL8jXRI',do:'Bring your character, its 3 animations and your props into one Unity scene. A person about 1.8 m tall in Blender should be about 1.8 units tall in Unity.'}]},
+{t:'9 · Make it move',why:'Your character, your controls, your world.',l:[
+{id:'9a',t:'How to Move Characters in Unity 3D',by:'iHeartGameDev',yt:'e94KggaEAr4',do:'Move a capsule around with the keyboard before you use your own character.'},
+{id:'9b',t:'How to Animate Characters in Unity 3D (Animator)',by:'iHeartGameDev',yt:'vApG8aYD5aI',do:'Connect your idle and walk animations so they blend as the character speeds up.'},
+{id:'9c',t:'Unity Third Person Controller With Animation (2025)',by:'Solo Game Dev',yt:'tkHrjq_W0vA',do:'Your own character walks and idles around your prop world, with a camera that follows.'}]},
+{t:'10 · Your first original game',why:'No tutorial here. Everything you learned, your design.',l:[
+{id:'10a',t:'One-page design',do:'Write one page: the player’s goal, the one main action (jump, push, collect, sneak…), how you win and lose, and the mood. Keep it to one level and 5–10 minutes of play.'},
+{id:'10b',t:'Grey-box it',do:'Build the level with plain cubes and capsules first. Make it fun before adding any art.'},
+{id:'10c',t:'Add your art',do:'Swap the cubes for your props and your character, in your chosen style.'},
+{id:'10d',t:'Sound and screens',do:'Add a few sounds, a start screen and an end screen.'},
+{id:'10e',t:'Playtest',do:'Build the game from Unity’s build window. Watch 2 people play without helping them, and write down every place they got stuck or confused.'},
+{id:'10f',t:'Fix and finish',do:'Fix the top 3 problems, then call it done. Start game #2 with a new art style.'}]}]
+const rulesNoAI=['Watch a tutorial once with your hands on the keyboard, then rebuild it without the video.','Sketch on paper before you model. Your sketches are the design; the tutorial is only technique.','Use real photos and objects as reference.','After every tutorial, change at least 3 things so the result is yours.','Save versions (snack_v1.blend, snack_v2.blend…) and keep a folder of finished things.']
+const gesc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+function gstyle(){let s=gd.pref?.style;return styles.some(x=>x[0]===s)?s:''}
+function counted(){let s=gstyle();return gpath.flatMap(x=>x.l).filter(l=>!l.st||l.st===s)}
+function gcount(){let all=counted(),n=all.filter(l=>gd.done?.[l.id]===true).length;el('gcount').textContent=n+' of '+all.length+' steps done'+(gstyle()?'':' · pick a style in stage 5');el('gbar').style.width=(all.length?100*n/all.length:0)+'%'}
+function renderGames(){
+ let box=el('games'),top=box.scrollTop,s=gstyle()
+ let h='<div class=wrap><small>GAME DEV / BLENDER → UNITY</small><h1>Make your own games</h1><p>From your first object to your own character in your own art style, then into Unity and a game you designed. The tutorials teach technique. Every design decision is yours.</p>'
+ h+='<div class=meter><div id=gbar></div></div><p id=gcount></p>'
+ h+='<details class=stage><summary>How to learn this without AI driving it</summary><ol>'+rulesNoAI.map(r=>'<li>'+gesc(r)+'</li>').join('')+'</ol></details>'
+ h+='<details class=stage><summary>Set up your computer</summary><ol><li>Install <a target=_blank rel=noopener href="https://www.blender.org/download/">Blender ↗</a> (free). These tutorials range from Blender 2.8 to 5.1: when a menu looks different, the tool is usually still there under a nearby menu.</li><li>Install <a target=_blank rel=noopener href="https://unity.com/download">Unity Hub ↗</a>, then the version Unity Hub recommends. The personal licence is free.</li><li>Use a mouse with a scroll wheel. Blender navigation relies on the middle button.</li><li>Keep paper and a pencil next to the keyboard for sketches.</li></ol></details>'
+ for(let st of gpath){
+  h+='<section class=stage><h2>'+gesc(st.t)+'</h2><p>'+gesc(st.why)+'</p>'
+  if(st.pick)h+='<div class=styles>'+styles.map(([k,n,d])=>'<button data-style="'+k+'" class="'+(s===k?'on':'')+'"><b>'+gesc(n)+'</b><br>'+gesc(d)+'</button>').join('')+'</div>'
+  for(let l of st.l){
+   if(l.st&&l.st!==s)continue
+   h+='<div class=lesson><label class=done><input type=checkbox data-done="'+l.id+'"> <b>'+gesc(l.t)+'</b></label>'
+   if(l.yt)h+='<div class=vid data-yt="'+l.yt+'" data-title="'+gesc(l.t)+'"><img alt="" loading=lazy src="https://i.ytimg.com/vi/'+l.yt+'/hqdefault.jpg"><button aria-label="Play '+gesc(l.t)+'">▶</button></div><p class=src>'+gesc(l.by)+' · <a target=_blank rel=noopener href="https://www.youtube.com/watch?v='+l.yt+'">Open on YouTube ↗</a></p>'
+   if(l.v)h+='<p class=src>'+gesc(l.v)+'</p>'
+   h+='<p class=yourturn><b>Your turn:</b> '+gesc(l.do)+'</p><textarea rows=2 maxlength=3000 data-note="'+l.id+'" placeholder="What I made, what I would change next time"></textarea></div>'
+  }
+  if(st.pick&&!s)h+='<p>Pick a style above to see its lessons.</p>'
+  h+='</section>'
+ }
+ box.innerHTML=h+'</div>';box.dataset.ready=1
+ box.querySelectorAll('[data-done]').forEach(c=>{c.checked=gd.done?.[c.dataset.done]===true;c.onchange=()=>{gset('done.'+c.dataset.done,c.checked);gcount()}})
+ box.querySelectorAll('[data-note]').forEach(t=>{let v=gd.notes?.[t.dataset.note];t.value=typeof v==='string'?v:'';t.oninput=()=>gset('notes.'+t.dataset.note,t.value)})
+ box.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{gset('pref.style',b.dataset.style);renderGames()})
+ box.querySelectorAll('.vid button').forEach(b=>b.onclick=()=>{let v=b.parentElement,f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.dataset.yt+'?rel=0&autoplay=1';f.title=v.dataset.title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';v.replaceChildren(f)})
+ gcount();box.scrollTop=top
+}
+let gd={},gpending={},gbusy=false,gtimer
+async function readGd(){try{let f=await api('/contents/gamedev.json');return {sha:f.sha,data:JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content),c=>c.charCodeAt(0))))}}catch(e){if(e.status===404)return {sha:null,data:{}};throw e}}
+function gdirty(){return Object.keys(gpending).length>0}
+function gset(k,v){gpending[k]=v;apply(gd,{[k]:v});msg('Saving…');clearTimeout(gtimer);gtimer=setTimeout(syncGd,1800)}
+async function syncGd(){
+ if(gbusy||!token||el('home').hidden)return
+ gbusy=true
+ try{
+ for(let n=0;n<3;n++){
+ let remote=await readGd(),patch={...gpending},merged=apply(remote.data,patch)
+ if(Object.keys(patch).length){
+ try{await api('/contents/gamedev.json',{...(remote.sha?{sha:remote.sha}:{}),content:enc(merged),message:'Save game dev progress'})}
+ catch(e){if([409,422].includes(e.status)&&n<2)continue;throw e}
+ for(let k in patch)if(gpending[k]===patch[k])delete gpending[k]
+ }
+ let before=JSON.stringify(gd);gd=apply(merged,gpending)
+ if(before!==JSON.stringify(gd)&&el('games').dataset.ready&&document.activeElement?.tagName!=='TEXTAREA')renderGames()
+ msg(gdirty()||dirty()?'Saving…':'Synced ✓');break
+ }
+ }catch(e){msg((gdirty()?'Unsaved · ':'Offline · ')+e.message+' Retry Sync.')}
+ finally{gbusy=false;if(gdirty()&&el('state').textContent==='Saving…'){clearTimeout(gtimer);gtimer=setTimeout(syncGd,1800)}}
+}
+function showTab(t){let g=t==='gd';el('player').hidden=g;el('games').hidden=!g;el('tabEs').classList.toggle('on',!g);el('tabGd').classList.toggle('on',g);try{localStorage.lastTab=g?'gd':'es'}catch{}if(g&&!el('games').dataset.ready)renderGames()}
 window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||!e.data?.patch)return
  for(let [k,v] of Object.entries(e.data.patch)){
@@ -72,10 +168,10 @@ async function openApp(key,remember){
  if(!key.startsWith('github_pat_'))throw Error('Use a fine-grained GitHub key.')
  const info=await api('')
  if(!info.private||!info.permissions?.push)throw Error('A private repository with write access is required.')
- let [buf,remote]=await Promise.all([api('/contents/practice-v2.html',null,true),read()])
+ let [buf,remote,game]=await Promise.all([api('/contents/practice-v2.html',null,true),read(),readGd()])
  let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),b=>b.toString(16).padStart(2,'0')).join('')
  if(hash!=='eaf8bf9844028fdf0726074dc06b06728104c2af0fe9987819b45de7b5a069e0')throw Error('Player version changed. Verify before opening.')
- progress=remote.data
+ progress=remote.data;gd=game.data
  let source=new TextDecoder().decode(buf).replace(/^try\{data=JSON.parse\(localStorage.*$/m,()=> 'data='+JSON.stringify(progress).replaceAll('<','\\u003c')+';i=data.last||0;let old=structuredClone(data);')
  .replace(/^function save\(\).*$/m,`function save(){
  let patch={}
@@ -96,16 +192,19 @@ async function openApp(key,remember){
  let remembered=true
  try{await vault(remember?key:null)}catch{remembered=false}
  el('key').value='';el('login').hidden=true;el('home').hidden=false;frame.srcdoc=source
+ let last='es';try{last=localStorage.lastTab||'es'}catch{}
+ showTab(last)
  msg(remembered?'Synced ✓':'Synced · session only')
  }catch(e){token='';el('error').textContent=e.message;el('help').open=true}
  finally{el('go').disabled=false}
 }
 el('form').onsubmit=e=>{e.preventDefault();openApp(el('key').value.trim(),el('remember').checked)}
-el('sync').onclick=sync
-el('out').onclick=async()=>{if(dirty()&&!confirm('Unsaved changes will be lost. Sign out anyway?'))return;try{await vault(null)}catch{alert('Clear site data to remove stored keys.')}pending={};location.reload()}
-window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue=true}}
-document.onvisibilitychange=()=>{if(!document.hidden||dirty())sync()}
-window.ononline=sync
+el('sync').onclick=()=>{sync();syncGd()}
+el('tabEs').onclick=()=>showTab('es');el('tabGd').onclick=()=>showTab('gd')
+el('out').onclick=async()=>{if((dirty()||gdirty())&&!confirm('Unsaved changes will be lost. Sign out anyway?'))return;try{await vault(null)}catch{alert('Clear site data to remove stored keys.')}pending={};gpending={};location.reload()}
+window.onbeforeunload=e=>{if(dirty()||gdirty()){e.preventDefault();e.returnValue=true}}
+document.onvisibilitychange=()=>{if(!document.hidden||dirty())sync();if(!document.hidden||gdirty())syncGd()}
+window.ononline=()=>{sync();syncGd()}
 el('go').disabled=true
 vault().then(v=>{if(v){el('remember').checked=true;return openApp(v,true)}}).catch(()=>{}).finally(()=>el('go').disabled=false)
 </script></html>
