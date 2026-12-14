@@ -158,7 +158,7 @@ function showTab(t){let g=t==='gd';el('home').classList.toggle('gd',g);el('playe
 window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||!e.data?.patch)return
  for(let [k,v] of Object.entries(e.data.patch)){
- if(/^(?:[0-9]|1[0-9])\.drill$/.test(k)&&typeof v==='string'&&v.length<4096||k==='last'&&Number.isInteger(v)&&v>=0&&v<=20||/^(?:[0-9]|1[0-9]|20)\.(?:b[1-7]|g[0-7])$/.test(k)&&typeof v==='boolean'||/^(?:[0-9]|1[0-9]|20)\.note$/.test(k)&&typeof v==='string'&&v.length<=5000)pending[k]=v
+ if(/^(?:[0-9]|1[0-9])\.drill$/.test(k)&&typeof v==='string'&&v.length<4096||k==='last'&&Number.isInteger(v)&&v>=0&&v<=20||/^(?:[0-9]|1[0-9]|20)\.(?:b[1-7]|g[0-7]|x[1-3]|m)$/.test(k)&&typeof v==='boolean'||/^(?:[0-9]|1[0-9]|20)\.note$/.test(k)&&typeof v==='string'&&v.length<=5000)pending[k]=v
  }
  if(dirty()){msg('Saving…');schedule()}
 })
@@ -170,7 +170,7 @@ async function openApp(key,remember){
  if(!info.private||!info.permissions?.push)throw Error('A private repository with write access is required.')
  let [buf,remote,game]=await Promise.all([api('/contents/practice-v2.html',null,true),read(),readGd()])
  let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),b=>b.toString(16).padStart(2,'0')).join('')
- if(hash!=='95281f08c5e0c06390ed5728fc93b9b2ba4a4b19b1e0296723948035cb1bc55d')throw Error('Player version changed. Verify before opening.')
+ if(hash!=='082eea1b6b58af180c46238a107f45927d95112c807a017f3e68104e206cb1a1')throw Error('Player version changed. Verify before opening.')
  progress=remote.data;gd=game.data
  let source=new TextDecoder().decode(buf).replace(/^try\{data=JSON.parse\(localStorage.*$/m,()=> 'data='+JSON.stringify(progress).replaceAll('<','\\u003c')+';i=data.last||0;let old=structuredClone(data);')
  .replace(/^function save\(\).*$/m,`function save(){
