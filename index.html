@@ -170,7 +170,7 @@ async function openApp(key,remember){
  if(!info.private||!info.permissions?.push)throw Error('A private repository with write access is required.')
  let [buf,remote,game]=await Promise.all([api('/contents/practice-v2.html',null,true),read(),readGd()])
  let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),b=>b.toString(16).padStart(2,'0')).join('')
- if(hash!=='eaf8bf9844028fdf0726074dc06b06728104c2af0fe9987819b45de7b5a069e0')throw Error('Player version changed. Verify before opening.')
+ if(hash!=='95281f08c5e0c06390ed5728fc93b9b2ba4a4b19b1e0296723948035cb1bc55d')throw Error('Player version changed. Verify before opening.')
  progress=remote.data;gd=game.data
  let source=new TextDecoder().decode(buf).replace(/^try\{data=JSON.parse\(localStorage.*$/m,()=> 'data='+JSON.stringify(progress).replaceAll('<','\\u003c')+';i=data.last||0;let old=structuredClone(data);')
  .replace(/^function save\(\).*$/m,`function save(){
